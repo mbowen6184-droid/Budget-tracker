@@ -5,14 +5,16 @@ using namespace std;
 int main() {
   BudgetTracker tracker;
   int choice = 0;
-  while (choice != 6) {
+  while (choice != 8) {
     cout << "\n=== Budget Tracker Menu ===" << endl;
     cout << "1. Add Income / Expense" << endl;
     cout << "2. Queue Upcoming Bill" << endl;
-    cout << "3. Pay Next Upcoming Bill" << endl;
-    cout << "4. Display Transaction History" << endl;
-    cout << "5. Search Transaction by ID" << endl;
-    cout << "6. Exit" << endl;
+    cout << "3. View Pending Bills" << endl;
+    cout << "4. Pay Next Bill" << endl;
+    cout << "5. Display Transaction History" << endl;
+    cout << "6. Display Expenses (lowest to highest)" << endl;
+    cout << "7. Search Transaction by ID" << endl;
+    cout << "8. Exit" << endl;
     cout << "Enter choice: ";
     cin >> choice;
     if (choice == 1) {
@@ -44,24 +46,30 @@ int main() {
       tracker.addUpcomingBill(category, amount, desc, dueDate);
     } 
     else if (choice == 3) {
-      tracker.payNextBill();
+      tracker.viewPendingBills();
     } 
     else if (choice == 4) {
-      tracker.displayHistory();
+      tracker.payNextBill();
     } 
     else if (choice == 5) {
+      tracker.displayHistory();
+    } 
+    else if (choice == 6) {
+      tracker.displayExpensesSorted();
+    }
+    else if(choice == 7){
       int id;
       cout << "Enter Transaction ID: ";
       cin >> id;
       tracker.searchById(id);
     } 
-    else if (choice == 6) {
-      cout << "Exiting program. Goodbye!" << endl;
-    } 
-    else {
-      cout << "Invalid option. Try again." << endl;
-    }
+    else if(choice == 8){
+      cout << "Exiting Budget Tracker. Bye!" << endl;
   }
+  else{
+    cout << "Invalid choice. Please try again." << endl;
+  }
+}
 
   return 0;
 }

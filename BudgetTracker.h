@@ -8,6 +8,19 @@
 #include <string>
 using namespace std;
 
+// node for binary search tree
+struct BSTNode {
+  Transaction data;
+  BSTNode* left;
+  BSTNode* right;
+
+  BSTNode(Transaction t) {
+    data = t;
+    left = nullptr;
+    right = nullptr;
+  }
+};
+
 class BudgetTracker{
 private: 
   //stores the transactions
@@ -16,8 +29,15 @@ private:
   unordered_map<int, Transaction> lookupTable;
   //queue for upcoming bills
   queue<Transaction> upcomingBills;
+  //root of the expense BST
+  BSTNode* root;
   double balance;
   int nextId;
+
+  // BST helper functions
+  BSTNode* insertExpense(BSTNode* node, Transaction t);
+  void inOrderTraversal(BSTNode* node);
+
 public:
   BudgetTracker();
   void addTransaction(string type, string category, double amount, string desc);
@@ -26,6 +46,7 @@ public:
   void payNextBill();
   void displayHistory();
   void searchById(int id);
+  void displayExpensesSorted();
 };
 
 #endif

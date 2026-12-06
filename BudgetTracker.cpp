@@ -8,6 +8,45 @@ using namespace std;
 BudgetTracker::BudgetTracker(){
   balance = 0.0;
   nextId = 1;
+  root = nullptr;
+}
+
+BSTNode* BudgetTracker::insertExpense(BSTNode* node, Transaction t){
+  if(node == nullptr){
+    return new BSTNode(t);
+  }
+
+  // smaller expenses go left, larger go right
+  if(t.amount < node->data.amount){
+    node->left = insertExpense(node->left, t);
+  }
+  else{
+    node->right = insertExpense(node->right, t);
+  }
+
+  return node;
+}
+
+void BudgetTracker::inOrderTraversal(BSTNode* node){
+  if(node == nullptr){
+    return;
+  }
+
+  inOrderTraversal(node->left);
+  cout << "ID: " << node->data.id << " | " << node->data.category
+       << " | $" << fixed << setprecision(2) << node->data.amount
+       << " | " << node->data.description << endl;
+  inOrderTraversal(node->right);
+}
+
+void BudgetTracker::displayExpensesSorted(){
+  if(root == nullptr){
+    cout << "No expenses recorded yet." << endl;
+    return;
+  }
+
+  cout << "\n  Expenses (Lowest to Highest)  " << endl;
+  inOrderTraversal(root);
 }
 
 void BudgetTracker::addTransaction(string type, string category, double amount, string desc){
@@ -27,6 +66,7 @@ void BudgetTracker::addTransaction(string type, string category, double amount, 
   }
   else{
     balance -= amount;
+    root = insertExpense(root, t); // add expense to BST
   }
 
   cout << "Transaction added! ID: " << t.id << endl;
@@ -95,6 +135,8 @@ void BudgetTracker::payNextBill(){
   history.push_back(bill);
   lookupTable[bill.id] = bill;
   balance -= bill.amount;
+  root = insertExpense(root, bill); // add paid bill to expense BST
+
   cout << "Paid bill: " << bill.description << " (Due: " << bill.dueDate << ") - $" 
        << fixed << setprecision(2) << bill.amount << endl;
   cout << "New balance: $" << balance << endl;
