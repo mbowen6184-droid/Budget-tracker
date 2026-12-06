@@ -10,17 +10,20 @@ using namespace std;
 
 class BudgetTracker{
 private: 
-//stores the transactions
+  //stores the transactions
   list<Transaction> history;
-//hash table that 
+  //hash table to search by id
   unordered_map<int, Transaction> lookupTable;
   queue<Transaction> upcomingBills;
   double balance;
   int nextId;
 public:
-  void addTransaction(string& type, string& category, double amount, string& desc);
+  BudgetTracker();
+  void addTransaction(string type, string category, double amount, string desc);
   void addUpcomingBill(string category, double amount, string desc, string dueDate);
   void payNextBill();
   void displayHistory();
   void searchById(int id);
 };
+
+#endif
