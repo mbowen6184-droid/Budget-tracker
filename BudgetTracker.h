@@ -14,6 +14,7 @@ private:
   list<Transaction> history;
   //hash table to search by id
   unordered_map<int, Transaction> lookupTable;
+  //queue for upcoming bills
   queue<Transaction> upcomingBills;
   double balance;
   int nextId;
@@ -21,9 +22,11 @@ public:
   BudgetTracker();
   void addTransaction(string type, string category, double amount, string desc);
   void addUpcomingBill(string category, double amount, string desc, string dueDate);
+  void viewPendingBills();
   void payNextBill();
   void displayHistory();
   void searchById(int id);
 };
 
 #endif
+
