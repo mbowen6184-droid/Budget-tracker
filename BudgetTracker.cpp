@@ -5,7 +5,7 @@ using namespace std;
 
 BudgetTracker::BudgetTracker(){
   balance = 0.0;
-  nextId = 1001;
+  nextId = 1;
 }
 void BudgetTracker::addTransaction(string type, string category, double amount, string desc){
   Transaction t;
