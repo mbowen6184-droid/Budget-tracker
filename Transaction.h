@@ -2,11 +2,12 @@
 #define TRANSACTION_H
 
 #include <string>
+using namespace std;
 struct Transaction {
 int id;
-std::string type; // income and expenses
-std::string catergory;
+string type; // income and expenses
+string catergory;
 double amount;
-std::string description;
-std::string dueDate; //upcoming bills
-}
+string description;
+string dueDate; //upcoming bills
+};
