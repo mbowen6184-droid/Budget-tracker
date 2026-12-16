@@ -379,3 +379,64 @@ void BudgetTracker::displayFinancialSummary() {
     displaySavingsGoals();
 }
 
+void BudgetTracker::setCategoryBudget(
+    const string& category,
+    double budgetLimit
+) {
+    if (category.empty()) {
+        cout << "Category cannot be empty.\n";
+        return;
+    }
+
+    if (budgetLimit <= 0) {
+        cout << "Budget must be greater than zero.\n";
+        return;
+    }
+
+    categoryBudgets[category] = budgetLimit;
+
+    cout << "Budget set for " << category
+        << ": $" << fixed << setprecision(2)
+        << budgetLimit << '\n';
+}
+
+void BudgetTracker::displayCategoryBudgets() {
+    if (categoryBudgets.empty()) {
+        cout << "No category budgets have been created.\n";
+        return;
+    }
+
+    unordered_map<string, double> categorySpending;
+
+    // Calculate spending for each category
+    for (const Transaction& transaction : history) {
+        if (transaction.type == TransactionType::Expense) {
+            categorySpending[transaction.category] += transaction.amount;
+        }
+    }
+
+    cout << "\nCategory Budgets\n";
+    cout << "----------------\n";
+
+    for (const auto& budget : categoryBudgets) {
+        const string& category = budget.first;
+        double budgetLimit = budget.second;
+        double amountSpent = categorySpending[category];
+        double remaining = budgetLimit - amountSpent;
+
+        cout << "Category: " << category << '\n';
+        cout << "Budget: $" << fixed << setprecision(2)
+            << budgetLimit << '\n';
+        cout << "Spent: $" << amountSpent << '\n';
+
+        if (remaining < 0) {
+            cout << "Status: OVER BUDGET by $"
+                << -remaining << '\n';
+        }
+        else {
+            cout << "Remaining: $" << remaining << '\n';
+        }
+
+        cout << '\n';
+    }
+}

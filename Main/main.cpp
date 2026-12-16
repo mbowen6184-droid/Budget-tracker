@@ -9,7 +9,7 @@ int main() {
     BudgetTracker tracker;
     int choice = 0;
 
-    while (choice != 12) {
+    while (choice != 14) {
         cout << "\n=== Budget Tracker Menu ===" << endl;
         cout << "1. Add Income / Expense" << endl;
         cout << "2. Queue Upcoming Bill" << endl;
@@ -22,7 +22,9 @@ int main() {
         cout << "9. Add to Savings Goal" << endl;
         cout << "10. View Financial Summary" << endl;
         cout << "11. View Income Distribution Graph" << endl;
-        cout << "12. Exit" << endl;
+        cout << "12. Set Category Budget" << endl;
+        cout << "13. View Category Budgets" << endl;
+        cout << "14. Exit" << endl;
         cout << "Enter choice: ";
 
         cin >> choice;
@@ -143,6 +145,23 @@ int main() {
             tracker.displayIncomeDistribution();
         }
         else if (choice == 12) {
+            string category;
+            double budgetLimit;
+
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            cout << "Category: ";
+            getline(cin, category);
+
+            cout << "Budget Limit: $";
+            cin >> budgetLimit;
+
+            tracker.setCategoryBudget(category, budgetLimit);
+        }
+        else if (choice == 13) {
+            tracker.displayCategoryBudgets();
+        }
+        else if (choice == 14) {
             cout << "Exiting Budget Tracker. Bye!" << endl;
         }
         else {

@@ -57,6 +57,8 @@ private:
         vector<pair<string, double>>
     > distributionGraph;
 
+    unordered_map<string, double> categoryBudgets;
+
     // BST helper functions
     BSTNode* insertExpense(BSTNode* node, Transaction t);
     void inOrderTraversal(BSTNode* node);
@@ -110,8 +112,15 @@ public:
     void displaySavingsGoals();
     void displayFinancialSummary();
 
+    void setCategoryBudget(
+        const string& category,
+        double budgetLimit
+    );
+
+    void displayCategoryBudgets();
+
     // Graph function
     void displayIncomeDistribution();
 };
 
-#endif
+#endif 
