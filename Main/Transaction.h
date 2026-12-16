@@ -13,6 +13,7 @@ struct Transaction {
     std::string category;
     double amount;
     std::string description;
+    std::string dueDate = "n/a";
 };
 
 void validateTransaction(const Transaction& transaction);
