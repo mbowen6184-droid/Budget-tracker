@@ -5,6 +5,8 @@
 #include <list>
 #include <unordered_map>
 #include <queue>
+#include <vector>
+#include <utility>
 #include <string>
 using namespace std;
 
@@ -32,11 +34,20 @@ private:
   // root of the expense BST
   BSTNode* root;
   double balance;
+  double totalIncome;
   int nextId;
+
+  // graph adjacency list: Node -> list of (Connected Node, Dollar Amount)
+  unordered_map<string, vector<pair<string, double>>> distributionGraph;
+  // track which graph nodes are savings goals vs spending categories
+  unordered_map<string, double> savingsGoals;
 
   // BST helper functions
   BSTNode* insertExpense(BSTNode* node, Transaction t);
   void inOrderTraversal(BSTNode* node);
+
+  // Graph helper function to add or update weighted directed edge
+  void addGraphEdge(const string& fromNode, const string& toNode, double amount);
 
 public:
   BudgetTracker();
@@ -48,6 +59,10 @@ public:
   void displayHistory();
   const Transaction* searchById(int id);
   void displayExpensesSorted();
+
+  // Graph distribution functions
+  bool addSavingsGoal(string goalName, double amount);
+  void displayIncomeDistribution();
 };
 
 #endif
