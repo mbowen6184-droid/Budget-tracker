@@ -7,6 +7,7 @@ using namespace std;
 
 BudgetTracker::BudgetTracker() {
   balance = 0.0;
+  totalIncome = 0.0;
   nextId = 1;
   root = nullptr;
 }
@@ -48,8 +49,20 @@ void BudgetTracker::displayExpensesSorted() {
   inOrderTraversal(root);
 }
 
+void BudgetTracker::addGraphEdge(const string& fromNode, const string& toNode, double amount) {
+  // Check if edge already exists; if so, add to its weight
+  for (auto& edge : distributionGraph[fromNode]) {
+    if (edge.first == toNode) {
+      edge.second += amount;
+      return;
+    }
+  }
+  // Otherwise, create a new directed weighted edge
+  distributionGraph[fromNode].push_back({toNode, amount});
+}
+
 bool BudgetTracker::addTransaction(const Transaction& t) {
-  // 1. Validate transaction fields (positive ID, amount > 0, non-empty strings)
+  // 1. Validate transaction fields
   try {
     validateTransaction(t);
   } catch (const invalid_argument& e) {
@@ -73,9 +86,11 @@ bool BudgetTracker::addTransaction(const Transaction& t) {
 
   if (t.type == TransactionType::Income) {
     balance += t.amount;
+    totalIncome += t.amount;
   } else {
     balance -= t.amount;
     root = insertExpense(root, t); // add expense to BST
+    addGraphEdge("Income", "[Category] " + t.category, t.amount); // connect Income -> Spending Category
   }
 
   cout << "Transaction added! ID: " << t.id << endl;
@@ -96,6 +111,76 @@ bool BudgetTracker::addTransaction(int id, string typeStr, string category, doub
 
   Transaction t{id, parsedType, category, amount, desc, "n/a"};
   return addTransaction(t);
+}
+
+bool BudgetTracker::addSavingsGoal(string goalName, double amount) {
+  if (goalName.empty()) {
+    cout << "Error: Savings goal name cannot be empty." << endl;
+    return false;
+  }
+  if (amount <= 0) {
+    cout << "Error: Savings allocation must be greater than zero." << endl;
+    return false;
+  }
+  if (amount > balance) {
+    cout << "Error: Insufficient remaining balance ($" << fixed << setprecision(2)
+         << balance << ") for this savings goal." << endl;
+    return false;
+  }
+
+  balance -= amount;
+  savingsGoals[goalName] += amount;
+  addGraphEdge("Income", "[Savings] " + goalName, amount); // connect Income -> Savings Goal
+
+  cout << "Allocated $" << fixed << setprecision(2) << amount
+       << " to savings goal: " << goalName << endl;
+  cout << "Remaining balance: $" << fixed << setprecision(2) << balance << endl;
+  return true;
+}
+
+void BudgetTracker::displayIncomeDistribution() {
+  cout << "\n=== Income Distribution Graph ===" << endl;
+  cout << "Total Income: $" << fixed << setprecision(2) << totalIncome << endl;
+
+  if (totalIncome <= 0) {
+    cout << "No income recorded yet. Add income first to view distribution." << endl;
+    return;
+  }
+
+  const auto& edges = distributionGraph["Income"];
+  if (edges.empty()) {
+    cout << "Income -> (No spending categories or savings goals allocated yet)" << endl;
+    cout << "Unallocated Balance: $" << fixed << setprecision(2) << balance << " (100.0%)" << endl;
+    return;
+  }
+
+  double totalAllocated = 0.0;
+  cout << "\nGraph Connections (Adjacency List from 'Income'):" << endl;
+  for (const auto& edge : edges) {
+    string targetNode = edge.first;
+    double amount = edge.second;
+    totalAllocated += amount;
+
+    double percent = (amount / totalIncome) * 100.0;
+    int barLength = static_cast<int>(percent / 5.0); // 1 '#' per 5%
+
+    cout << "  Income ---> " << left << setw(24) << targetNode
+         << " | $" << right << setw(8) << fixed << setprecision(2) << amount
+         << " (" << setw(5) << setprecision(1) << percent << "%) ";
+
+    for (int i = 0; i < barLength; i++) {
+      cout << "#";
+    }
+    cout << endl;
+  }
+
+  double unallocated = totalIncome - totalAllocated;
+  if (unallocated > 0) {
+    double unallocatedPercent = (unallocated / totalIncome) * 100.0;
+    cout << "  Income ---> " << left << setw(24) << "[Unallocated Cash]"
+         << " | $" << right << setw(8) << fixed << setprecision(2) << unallocated
+         << " (" << setw(5) << setprecision(1) << unallocatedPercent << "%)" << endl;
+  }
 }
 
 void BudgetTracker::addUpcomingBill(string category, double amount, string desc, string dueDate) {
@@ -163,6 +248,7 @@ void BudgetTracker::payNextBill() {
   lookupTable[bill.id] = bill;
   balance -= bill.amount;
   root = insertExpense(root, bill); // add paid bill to expense BST
+  addGraphEdge("Income", "[Category] " + bill.category, bill.amount); // connect Income -> Spending Category
 
   cout << "Paid bill: " << bill.description << " (Due: " << bill.dueDate << ") - $" 
        << fixed << setprecision(2) << bill.amount << endl;

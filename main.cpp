@@ -7,7 +7,7 @@ int main() {
   BudgetTracker tracker;
   int choice = 0;
 
-  while (choice != 8) {
+  while (choice != 10) {
     cout << "\n=== Budget Tracker Menu ===" << endl;
     cout << "1. Add Income / Expense" << endl;
     cout << "2. Queue Upcoming Bill" << endl;
@@ -16,7 +16,9 @@ int main() {
     cout << "5. Display Transaction History" << endl;
     cout << "6. Display Expenses (lowest to highest)" << endl;
     cout << "7. Search Transaction by ID" << endl;
-    cout << "8. Exit" << endl;
+    cout << "8. Allocate to Savings Goal" << endl;
+    cout << "9. View Income Distribution Graph" << endl;
+    cout << "10. Exit" << endl;
     cout << "Enter choice: ";
     cin >> choice;
 
@@ -70,6 +72,19 @@ int main() {
       tracker.searchById(id);
     } 
     else if (choice == 8) {
+      string goalName;
+      double amount;
+      cin.ignore();
+      cout << "Savings Goal Name: ";
+      getline(cin, goalName);
+      cout << "Amount to Allocate: $";
+      cin >> amount;
+      tracker.addSavingsGoal(goalName, amount);
+    }
+    else if (choice == 9) {
+      tracker.displayIncomeDistribution();
+    }
+    else if (choice == 10) {
       cout << "Exiting Budget Tracker. Bye!" << endl;
     }
     else {
