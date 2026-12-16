@@ -113,31 +113,6 @@ bool BudgetTracker::addTransaction(int id, string typeStr, string category, doub
   return addTransaction(t);
 }
 
-bool BudgetTracker::addSavingsGoal(string goalName, double amount) {
-  if (goalName.empty()) {
-    cout << "Error: Savings goal name cannot be empty." << endl;
-    return false;
-  }
-  if (amount <= 0) {
-    cout << "Error: Savings allocation must be greater than zero." << endl;
-    return false;
-  }
-  if (amount > balance) {
-    cout << "Error: Insufficient remaining balance ($" << fixed << setprecision(2)
-         << balance << ") for this savings goal." << endl;
-    return false;
-  }
-
-  balance -= amount;
-  savingsGoals[goalName] += amount;
-  addGraphEdge("Income", "[Savings] " + goalName, amount); // connect Income -> Savings Goal
-
-  cout << "Allocated $" << fixed << setprecision(2) << amount
-       << " to savings goal: " << goalName << endl;
-  cout << "Remaining balance: $" << fixed << setprecision(2) << balance << endl;
-  return true;
-}
-
 void BudgetTracker::displayIncomeDistribution() {
   cout << "\n=== Income Distribution Graph ===" << endl;
   cout << "Total Income: $" << fixed << setprecision(2) << totalIncome << endl;
@@ -282,5 +257,125 @@ const Transaction* BudgetTracker::searchById(int id) {
     cout << "Could not find transaction with ID " << id << endl;
     return nullptr;
   }
+}
+
+//Savings Goals
+void BudgetTracker::createSavingsGoal(
+    const string& name,
+    double targetAmount
+) {
+    if (name.empty()) {
+        cout << "Savings goal name cannot be empty.\n";
+        return;
+    }
+
+    if (targetAmount <= 0) {
+        cout << "Savings goal amount must be greater than zero.\n";
+        return;
+    }
+
+    for (const SavingsGoal& goal : savingsGoals) {
+        if (goal.name == name) {
+            cout << "A savings goal with that name already exists.\n";
+            return;
+        }
+    }
+
+    SavingsGoal goal;
+    goal.name = name;
+    goal.targetAmount = targetAmount;
+    goal.savedAmount = 0.0;
+
+    savingsGoals.push_back(goal);
+
+    cout << "Savings goal created successfully.\n";
+}
+
+void BudgetTracker::contributeToSavingsGoal(
+    const string& name,
+    double amount
+) {
+    if (amount <= 0) {
+        cout << "Contribution must be greater than zero.\n";
+        return;
+    }
+
+    for (SavingsGoal& goal : savingsGoals) {
+        if (goal.name == name) {
+            if (amount > balance) {
+                cout << "Contribution cannot be greater than your balance.\n";
+                return;
+            }
+
+            goal.savedAmount += amount;
+            balance -= amount;
+            
+            addGraphEdge("Income", "[Savings] " + name, amount);
+
+            cout << "Contribution added to " << goal.name << ".\n";
+            cout << "Remaining balance: $"
+                << fixed << setprecision(2)
+                << balance << '\n';
+
+            return;
+        }
+    }
+
+    cout << "Savings goal not found.\n";
+}
+
+void BudgetTracker::displaySavingsGoals() {
+    if (savingsGoals.empty()) {
+        cout << "No savings goals have been created.\n";
+        return;
+    }
+
+    cout << "\nSavings Goals\n";
+    cout << "-------------\n";
+
+    for (const SavingsGoal& goal : savingsGoals) {
+        double progress =
+            (goal.savedAmount / goal.targetAmount) * 100;
+
+        if (progress > 100) {
+            progress = 100;
+        }
+
+        cout << "Goal: " << goal.name << '\n';
+        cout << "Saved: $" << fixed << setprecision(2)
+            << goal.savedAmount << '\n';
+        cout << "Target: $" << goal.targetAmount << '\n';
+        cout << "Progress: " << progress << "%\n\n";
+    }
+}
+
+void BudgetTracker::displayFinancialSummary() {
+    double totalIncome = 0.0;
+    double totalExpenses = 0.0;
+
+    for (const Transaction& transaction : history) {
+        if (transaction.type == TransactionType::Income) {
+            totalIncome += transaction.amount;
+        }
+        else if (transaction.type == TransactionType::Expense) {
+            totalExpenses += transaction.amount;
+        }
+    }
+
+    cout << "\nFinancial Summary\n";
+    cout << "-----------------\n";
+    cout << "Total income: $"
+        << fixed << setprecision(2)
+        << totalIncome << '\n';
+
+    cout << "Total expenses: $"
+        << fixed << setprecision(2)
+        << totalExpenses << '\n';
+
+    cout << "Remaining balance: $"
+        << fixed << setprecision(2)
+        << balance << '\n';
+
+    displaySavingsGoals();
 }
 
