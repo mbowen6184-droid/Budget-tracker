@@ -1,7 +1,7 @@
 #ifndef BUDGETTRACKER_H
 #define BUDGETTRACKER_H
 
-#include "Transaction.h"
+#include "Main/Transaction.h"
 #include <list>
 #include <unordered_map>
 #include <queue>
@@ -23,13 +23,13 @@ struct BSTNode {
 
 class BudgetTracker{
 private: 
-  //stores the transactions
+  // stores the transactions
   list<Transaction> history;
-  //hash table to search by id
+  // hash table to search by id
   unordered_map<int, Transaction> lookupTable;
-  //queue for upcoming bills
+  // queue for upcoming bills
   queue<Transaction> upcomingBills;
-  //root of the expense BST
+  // root of the expense BST
   BSTNode* root;
   double balance;
   int nextId;
@@ -40,14 +40,16 @@ private:
 
 public:
   BudgetTracker();
-  void addTransaction(string type, string category, double amount, string desc);
+  bool addTransaction(const Transaction& t);
+  bool addTransaction(int id, string type, string category, double amount, string desc);
   void addUpcomingBill(string category, double amount, string desc, string dueDate);
   void viewPendingBills();
   void payNextBill();
   void displayHistory();
-  void searchById(int id);
+  const Transaction* searchById(int id);
   void displayExpensesSorted();
 };
 
 #endif
+
 

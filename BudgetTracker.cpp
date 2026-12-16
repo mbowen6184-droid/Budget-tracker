@@ -2,33 +2,32 @@
 #include <iostream>
 #include <iomanip>
 #include <vector>
-#include <algorithm>
+#include <stdexcept>
 using namespace std;
 
-BudgetTracker::BudgetTracker(){
+BudgetTracker::BudgetTracker() {
   balance = 0.0;
   nextId = 1;
   root = nullptr;
 }
 
-BSTNode* BudgetTracker::insertExpense(BSTNode* node, Transaction t){
-  if(node == nullptr){
+BSTNode* BudgetTracker::insertExpense(BSTNode* node, Transaction t) {
+  if (node == nullptr) {
     return new BSTNode(t);
   }
 
   // smaller expenses go left, larger go right
-  if(t.amount < node->data.amount){
+  if (t.amount < node->data.amount) {
     node->left = insertExpense(node->left, t);
-  }
-  else{
+  } else {
     node->right = insertExpense(node->right, t);
   }
 
   return node;
 }
 
-void BudgetTracker::inOrderTraversal(BSTNode* node){
-  if(node == nullptr){
+void BudgetTracker::inOrderTraversal(BSTNode* node) {
+  if (node == nullptr) {
     return;
   }
 
@@ -39,8 +38,8 @@ void BudgetTracker::inOrderTraversal(BSTNode* node){
   inOrderTraversal(node->right);
 }
 
-void BudgetTracker::displayExpensesSorted(){
-  if(root == nullptr){
+void BudgetTracker::displayExpensesSorted() {
+  if (root == nullptr) {
     cout << "No expenses recorded yet." << endl;
     return;
   }
@@ -49,51 +48,74 @@ void BudgetTracker::displayExpensesSorted(){
   inOrderTraversal(root);
 }
 
-void BudgetTracker::addTransaction(string type, string category, double amount, string desc){
-  Transaction t;
-  t.id = nextId++;
-  t.type = type;
-  t.category = category;
-  t.amount = amount;
-  t.description = desc;
-  t.dueDate = "n/a";
+bool BudgetTracker::addTransaction(const Transaction& t) {
+  // 1. Validate transaction fields (positive ID, amount > 0, non-empty strings)
+  try {
+    validateTransaction(t);
+  } catch (const invalid_argument& e) {
+    cout << "Error: " << e.what() << endl;
+    return false;
+  }
 
+  // 2. Check hash table for duplicate ID
+  if (lookupTable.find(t.id) != lookupTable.end()) {
+    cout << "Error: Duplicate Transaction ID (" << t.id << "). Transaction not added." << endl;
+    return false;
+  }
+
+  // 3. Add to list and hash table
   history.push_back(t);
   lookupTable[t.id] = t;
 
-  if(type == "Income" || type == "income"){
-    balance += amount;
+  if (t.id >= nextId) {
+    nextId = t.id + 1;
   }
-  else{
-    balance -= amount;
+
+  if (t.type == TransactionType::Income) {
+    balance += t.amount;
+  } else {
+    balance -= t.amount;
     root = insertExpense(root, t); // add expense to BST
   }
 
   cout << "Transaction added! ID: " << t.id << endl;
   cout << "Remaining balance: $" << fixed << setprecision(2) << balance << endl;
+  return true;
 }
 
-void BudgetTracker::addUpcomingBill(string category, double amount, string desc, string dueDate){
-  Transaction bill;
-  bill.id = nextId++;
-  bill.type = "Expense";
-  bill.category = category;
-  bill.amount = amount;
-  bill.description = desc;
-  bill.dueDate = dueDate;
+bool BudgetTracker::addTransaction(int id, string typeStr, string category, double amount, string desc) {
+  TransactionType parsedType;
+  if (typeStr == "Income" || typeStr == "income") {
+    parsedType = TransactionType::Income;
+  } else if (typeStr == "Expense" || typeStr == "expense") {
+    parsedType = TransactionType::Expense;
+  } else {
+    cout << "Error: Type must be 'Income' or 'Expense'." << endl;
+    return false;
+  }
 
+  Transaction t{id, parsedType, category, amount, desc, "n/a"};
+  return addTransaction(t);
+}
+
+void BudgetTracker::addUpcomingBill(string category, double amount, string desc, string dueDate) {
+  while (lookupTable.find(nextId) != lookupTable.end()) {
+    nextId++;
+  }
+
+  Transaction bill{nextId++, TransactionType::Expense, category, amount, desc, dueDate};
   upcomingBills.push(bill);
 
   // keep queue ordered by due date (earliest first)
   vector<Transaction> temp;
-  while(!upcomingBills.empty()){
+  while (!upcomingBills.empty()) {
     temp.push_back(upcomingBills.front());
     upcomingBills.pop();
   }
 
-  for(int i = 0; i < temp.size(); i++){
-    for(int j = i + 1; j < temp.size(); j++){
-      if(temp[j].dueDate < temp[i].dueDate){
+  for (size_t i = 0; i < temp.size(); i++) {
+    for (size_t j = i + 1; j < temp.size(); j++) {
+      if (temp[j].dueDate < temp[i].dueDate) {
         Transaction swapTemp = temp[i];
         temp[i] = temp[j];
         temp[j] = swapTemp;
@@ -101,22 +123,22 @@ void BudgetTracker::addUpcomingBill(string category, double amount, string desc,
     }
   }
 
-  for(int i = 0; i < temp.size(); i++){
+  for (size_t i = 0; i < temp.size(); i++) {
     upcomingBills.push(temp[i]);
   }
 
   cout << "Bill added to queue (ID: " << bill.id << ") - Due: " << dueDate << endl;
 }
 
-void BudgetTracker::viewPendingBills(){
-  if(upcomingBills.empty()){
+void BudgetTracker::viewPendingBills() {
+  if (upcomingBills.empty()) {
     cout << "No pending bills in queue." << endl;
     return;
   }
 
   queue<Transaction> temp = upcomingBills;
   cout << "\n  Pending Bills  " << endl;
-  while(!temp.empty()){
+  while (!temp.empty()) {
     Transaction bill = temp.front();
     temp.pop();
     cout << "ID: " << bill.id << " | Due: " << bill.dueDate << " | " << bill.category
@@ -124,14 +146,19 @@ void BudgetTracker::viewPendingBills(){
   }
 }
 
-void BudgetTracker::payNextBill(){
-  if(upcomingBills.empty()){
+void BudgetTracker::payNextBill() {
+  if (upcomingBills.empty()) {
     cout << "No upcoming bills to pay." << endl;
     return;
   }
 
   Transaction bill = upcomingBills.front();
   upcomingBills.pop();
+
+  while (lookupTable.find(bill.id) != lookupTable.end()) {
+    bill.id = nextId++;
+  }
+
   history.push_back(bill);
   lookupTable[bill.id] = bill;
   balance -= bill.amount;
@@ -142,25 +169,32 @@ void BudgetTracker::payNextBill(){
   cout << "New balance: $" << balance << endl;
 }
 
-void BudgetTracker::displayHistory(){
-  if(history.empty()){
+void BudgetTracker::displayHistory() {
+  if (history.empty()) {
     cout << "No transactions yet" << endl;
     return;
   }
   cout << "\n  Transaction History  " << endl;
-  for(auto t: history){
-    cout << "ID: " << t.id << " | " << t.type << " | " << t.category << " | $" << fixed << setprecision(2) << t.amount << " | " << t.description << endl;
+  for (const auto& t : history) {
+    string typeLabel = (t.type == TransactionType::Income) ? "Income" : "Expense";
+    cout << "ID: " << t.id << " | " << typeLabel << " | " << t.category
+         << " | $" << fixed << setprecision(2) << t.amount << " | " << t.description << endl;
   }
   cout << "Current Balance: $" << fixed << setprecision(2) << balance << endl;
 }
 
-void BudgetTracker::searchById(int id){
-  if(lookupTable.find(id) != lookupTable.end()) {
-    Transaction t = lookupTable[id];
-    cout << "Found Transaction -> ID: " << t.id << " | " << t.type << " (" << t.category << "): $" << fixed << setprecision(2) << t.amount << " - " << t.description << endl;
-  }
-  else{
+const Transaction* BudgetTracker::searchById(int id) {
+  auto it = lookupTable.find(id);
+  if (it != lookupTable.end()) {
+    const Transaction& t = it->second;
+    string typeLabel = (t.type == TransactionType::Income) ? "Income" : "Expense";
+    cout << "Found Transaction -> ID: " << t.id << " | " << typeLabel
+         << " (" << t.category << "): $" << fixed << setprecision(2) << t.amount
+         << " - " << t.description << endl;
+    return &it->second;
+  } else {
     cout << "Could not find transaction with ID " << id << endl;
+    return nullptr;
   }
 }
 

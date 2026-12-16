@@ -2,9 +2,11 @@
 #include <iostream>
 #include <string>
 using namespace std;
+
 int main() {
   BudgetTracker tracker;
   int choice = 0;
+
   while (choice != 8) {
     cout << "\n=== Budget Tracker Menu ===" << endl;
     cout << "1. Add Income / Expense" << endl;
@@ -17,9 +19,13 @@ int main() {
     cout << "8. Exit" << endl;
     cout << "Enter choice: ";
     cin >> choice;
+
     if (choice == 1) {
+      int id;
       string type, category, desc;
       double amount;
+      cout << "Transaction ID: ";
+      cin >> id;
       cout << "Type (Income/Expense): ";
       cin >> type;
       cout << "Category: ";
@@ -29,7 +35,7 @@ int main() {
       cin.ignore();
       cout << "Description: ";
       getline(cin, desc);
-      tracker.addTransaction(type, category, amount, desc);
+      tracker.addTransaction(id, type, category, amount, desc);
     } 
     else if (choice == 2) {
       string category, desc, dueDate;
@@ -57,20 +63,19 @@ int main() {
     else if (choice == 6) {
       tracker.displayExpensesSorted();
     }
-    else if(choice == 7){
+    else if (choice == 7) {
       int id;
       cout << "Enter Transaction ID: ";
       cin >> id;
       tracker.searchById(id);
     } 
-    else if(choice == 8){
+    else if (choice == 8) {
       cout << "Exiting Budget Tracker. Bye!" << endl;
+    }
+    else {
+      cout << "Invalid choice. Please try again." << endl;
+    }
   }
-  else{
-    cout << "Invalid choice. Please try again." << endl;
-  }
-}
 
   return 0;
 }
-
