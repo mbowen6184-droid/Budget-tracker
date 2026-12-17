@@ -35,13 +35,10 @@ After starting the program, select an option from the menu:
 5.Display Transaction History
 6. Display Expenses from Lowest to Highest
 7. Search Transaction by ID
-8. Create Savings Goal
-9. Add to Savings Goal
-10. View Financial Summary
-11. View Income Distribution Graph
-12. Set Category Budget
-13. View Category Budgets
-14. Exit
+8. Add to Savings Goal
+9. View Income Distribution Graph
+10. Run End-to-End Sample Demo
+11.Exit
 
 **Data Structures Used**
 1. List: 
